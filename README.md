@@ -63,7 +63,7 @@ python3.13 -m venv .venv
 
 ## Streamlit Community Cloud 部署
 
-部署狀態為等待帳號授權。公開網址會在部署及免登入驗收完成後登錄於此。
+原始碼已推送到 [GitHub 公開專案](https://github.com/meiqizhang502-ai/fx-hedge-simulator)。Cloud 工作區授權與公開網站驗收仍在進行，實測網址會在此登錄。
 
 在 Community Cloud 的 **Create app** 選擇已推送的 GitHub 專案、`main` 分支及 `app.py`。在 **Advanced settings** 選擇 Python 3.13，依賴使用根目錄的 `requirements.txt`。網站讀取已提交的 `data/processed/fx_daily.csv`，部署時的 Secrets 欄位留空。部署流程見 [Streamlit 官方文件](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)。
 

@@ -121,3 +121,12 @@
 - `.venv/bin/python -m pytest -q -W error` 初次部署檢查 64 項通過（1.83 秒），`.venv/bin/python -m pip check` 通過。
 - 系統原先找不到 `gh`。從 GitHub CLI 官方版本 2.108.0 下載 Apple Silicon 執行檔並核對 SHA-256，僅放在本機 `.venv/bin/gh`。`.venv/bin/gh auth status --hostname github.com` 顯示目前尚未登入。
 - README 已補上雲端設定與預設及無解案例的驗收值。下一步需要使用者透過 `.venv/bin/gh auth login --hostname github.com --git-protocol https --web` 完成 GitHub 登入與授權，並在 Streamlit Community Cloud 登入及連結 GitHub。等待授權期間，提交、推送、雲端部署及無痕驗收均待執行。
+
+### GitHub 推送與 Cloud 登入
+
+- 授權後以 `.venv/bin/gh auth status --hostname github.com` 確認登入，並用 `.venv/bin/gh api user` 核對推送帳號。Git 身分只設定於此版本庫，提交信箱使用 GitHub 提供的 noreply 地址。
+- 重新執行 `.venv/bin/python -m pytest -q -W error`，64 項通過（2.14 秒）。`.venv/bin/python -m pip check` 通過。
+- 以 `git commit` 建立首筆提交 `64c81f1`。使用 `gh repo create` 建立公開版本庫，接上 `origin` 並用 `git push -u origin main` 推送成功。macOS 的 Git 版本提示無法替短期權杖設置不可快取標記，本次推送的指令只使用 GitHub CLI 提供憑證。
+- 以 `git ls-remote` 確認遠端 `main` 指向首筆提交。以未帶登入資訊的 HTTP 請求讀取 GitHub 的 `app.py`、`requirements.txt` 及 `data/processed/fx_daily.csv`，三份檔案均與本機版本逐位元相同。
+- 另以 `git clone --depth 1` 取得公開版到暫存目錄，用既有 Python 環境執行 `pytest -q -W error`，64 項全數通過（2.14 秒）。本機 AppTest 也再次核對 0%、34%、50%、100% 與無解案例，供無痕測試對照。
+- Chrome 進入 Streamlit 登入時，GitHub 顯示「Authorize Streamlit Community Cloud」，要求唯讀電子郵件地址權限。已把畫面留在授權頁交由帳號持有人確認。Cloud 部署和無痕驗收待進入已登入的工作區後執行。
