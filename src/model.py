@@ -111,3 +111,31 @@ def find_minimum_hedge(sweep, loss_limit):
         (row["hedge_ratio"] for row in sweep if row["loss_share"] <= loss_limit),
         default=None,
     )
+
+
+def validate_fixed_hedge(usd_amount, twd_cost, forward_rate, spot, loss_limit,
+                         training_returns, validation_returns):
+    """只從前期選比例，並用同一比例評估後期的歷史情境。"""
+    training_rates = simulate_receipt_rates(spot, training_returns)
+    sweep = sweep_hedge_ratios(usd_amount, twd_cost, forward_rate, training_rates)
+    minimum = find_minimum_hedge(sweep, loss_limit)
+    if minimum is None:
+        return {
+            "minimum_hedge_ratio": None,
+            "training_metrics": None,
+            "previous_training_metrics": None,
+            "validation_metrics": None,
+            "validation_passes_limit": None,
+        }
+
+    index = round(minimum * 100)
+    validation_rates = simulate_receipt_rates(spot, validation_returns)
+    validation_profits = calculate_profit(usd_amount, twd_cost, forward_rate, minimum, validation_rates)
+    validation_metrics = calculate_metrics(validation_profits)
+    return {
+        "minimum_hedge_ratio": minimum,
+        "training_metrics": sweep[index],
+        "previous_training_metrics": sweep[index - 1] if index > 0 else None,
+        "validation_metrics": validation_metrics,
+        "validation_passes_limit": validation_metrics["loss_share"] <= loss_limit,
+    }

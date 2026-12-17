@@ -8,6 +8,7 @@ from src.model import (
     find_minimum_hedge,
     simulate_receipt_rates,
     sweep_hedge_ratios,
+    validate_fixed_hedge,
 )
 
 
@@ -143,3 +144,29 @@ def test_rejects_invalid_order_inputs(inputs):
 def test_rejects_invalid_loss_limit(limit):
     with pytest.raises(ValueError):
         find_minimum_hedge([], limit)
+
+
+def test_split_validation_uses_training_ratio_even_when_validation_fails():
+    check = validate_fixed_hedge(
+        100_000, 3_100_000, 32, 32, 0,
+        [30 / 32 - 1, 0], [29 / 32 - 1, 0],
+    )
+
+    assert check["minimum_hedge_ratio"] == 0.50
+    assert check["previous_training_metrics"]["loss_share"] == 0.5
+    assert check["training_metrics"]["loss_share"] == 0
+    assert check["validation_metrics"]["loss_share"] == 0.5
+    assert check["validation_metrics"]["worst5_mean"] == pytest.approx(-50_000)
+    assert check["validation_passes_limit"] is False
+
+
+def test_split_validation_reports_no_metrics_when_training_has_no_solution():
+    check = validate_fixed_hedge(100_000, 3_100_000, 30.8, 32, 0.05, [30 / 32 - 1], [0.1])
+
+    assert check == {
+        "minimum_hedge_ratio": None,
+        "training_metrics": None,
+        "previous_training_metrics": None,
+        "validation_metrics": None,
+        "validation_passes_limit": None,
+    }

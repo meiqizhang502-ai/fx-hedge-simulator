@@ -5,6 +5,8 @@ from numbers import Integral
 import numpy as np
 import pandas as pd
 
+from src.settings import TRAIN_PERIOD, VALIDATION_PERIOD
+
 
 RATE_COLUMNS = ["date", "rate_twd_per_usd"]
 
@@ -56,3 +58,17 @@ def build_scenarios(rates, horizon_days=90, period_start=None, period_end=None):
         raise ValueError("No scenarios with a quoted rate on or after maturity within the period.")
     scenarios["fx_return"] = scenarios["end_rate"] / scenarios["start_rate"] - 1
     return scenarios[["start_date", "target_date", "end_date", "start_rate", "end_rate", "fx_return"]]
+
+
+def split_validation_scenarios(scenarios):
+    """劃分前後期，起點和實際配對日皆須在同一期間。"""
+    periods = []
+    for start, end in (TRAIN_PERIOD, VALIDATION_PERIOD):
+        inside = scenarios["start_date"].between(start, end) & scenarios["end_date"].between(start, end)
+        periods.append(scenarios.loc[inside])
+    return tuple(periods)
+
+
+def rank_scenarios(scenarios):
+    """依匯率變動由低到高排序，同幅度時先列較早的情境。"""
+    return scenarios.sort_values(["fx_return", "start_date"]).reset_index(drop=True)

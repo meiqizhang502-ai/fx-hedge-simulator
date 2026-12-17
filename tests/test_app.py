@@ -130,3 +130,29 @@ def test_unavailable_data_shows_friendly_error_without_metrics(monkeypatch, tmp_
     assert "README" in app.error[0].value
     assert not app.metric
     assert not app.get("plotly_chart")
+
+
+def test_split_validation_metrics_are_distinct_and_independent_of_hedge_slider(app):
+    expected = "| 前期 | 4.72%（79 筆） | −NT$19,717 |"
+    later = "| 後期 | 11.06%（75 筆） | −NT$190,097 |"
+    assert metric(app, "最低達標避險比例") == "34%"
+    assert any("前期最低達標避險比例為 13%" in element.value for element in app.markdown)
+    assert any("1,673 筆" in element.value and "678 筆" in element.value for element in app.markdown)
+    assert any(expected in element.value and later in element.value for element in app.markdown)
+    assert any("後期使用固定 13%，超過 5.00%" in element.value for element in app.warning)
+
+    app.slider(key="hedge_percent").set_value(50).run()
+    assert not app.exception
+    assert metric(app, "歷史虧損占比") == "3.64%"
+    assert any(expected in element.value and later in element.value for element in app.markdown)
+
+
+def test_split_validation_no_solution_and_reset(app):
+    app.number_input(key="forward_rate").set_value(30.8).run()
+    assert not app.exception
+    assert any("後期無可驗證比例" in element.value for element in app.info)
+    assert not any("| 後期 |" in element.value for element in app.markdown)
+
+    button(app, "載入預設案例").click().run()
+    assert any("11.06%" in element.value for element in app.markdown)
+    assert not any("後期無可驗證比例" in element.value for element in app.info)

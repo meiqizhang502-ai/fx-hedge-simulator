@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from scripts.prepare_data import normalize_quotes
-from src.data import RATE_COLUMNS, build_scenarios, load_daily_rates
+from src.data import RATE_COLUMNS, build_scenarios, load_daily_rates, split_validation_scenarios
 
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "processed" / "fx_daily.csv"
@@ -130,3 +130,13 @@ def test_period_boundaries(official_rates, start, end, expected_count, last_star
         assert scenarios[column].between(pd.Timestamp(start), pd.Timestamp(end)).all()
     assert scenarios["start_date"].max() == pd.Timestamp(last_start)
     assert scenarios["end_date"].max() == pd.Timestamp(last_end)
+
+
+def test_split_validation_excludes_cross_boundary_windows(official_rates):
+    all_scenarios = build_scenarios(official_rates)
+    training, validation = split_validation_scenarios(all_scenarios)
+    assert len(training) == 1673
+    assert len(validation) == 678
+    assert len(all_scenarios) - len(training) - len(validation) == 64
+    assert training["end_date"].max() <= pd.Timestamp("2022-12-31")
+    assert validation["start_date"].min() >= pd.Timestamp("2023-01-01")

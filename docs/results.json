@@ -60,5 +60,63 @@
     "loss_share": 0.05093167701863354,
     "worst5_count": 121,
     "worst5_mean": -68967.41439092203
+  },
+  "period_validation": {
+    "training_sample": {
+      "period_start": "2016-01-01",
+      "period_end": "2022-12-31",
+      "scenario_count": 1673
+    },
+    "validation_sample": {
+      "period_start": "2023-01-01",
+      "period_end": "2025-12-31",
+      "scenario_count": 678
+    },
+    "minimum_hedge_ratio": 0.13,
+    "training_metrics": {
+      "hedge_ratio": 0.13,
+      "scenario_count": 1673,
+      "loss_count": 79,
+      "loss_share": 0.04722056186491333,
+      "worst5_count": 84,
+      "worst5_mean": -19717.392589173123
+    },
+    "previous_training_metrics": {
+      "hedge_ratio": 0.12,
+      "scenario_count": 1673,
+      "loss_count": 85,
+      "loss_share": 0.05080693365212194,
+      "worst5_count": 84,
+      "worst5_mean": -20633.68445801424
+    },
+    "validation_metrics": {
+      "scenario_count": 678,
+      "loss_count": 75,
+      "loss_share": 0.11061946902654868,
+      "worst5_count": 34,
+      "worst5_mean": -190097.31478219831
+    },
+    "validation_passes_limit": false
+  },
+  "demo_cases": {
+    "historical_decline": {
+      "start_date": "2025-04-07",
+      "target_date": "2025-07-06",
+      "end_date": "2025-07-07",
+      "start_rate": 33.055,
+      "end_rate": 29.048,
+      "fx_return": -0.12122220541521711,
+      "simulated_receipt_rate": 28.120889426713052,
+      "profit_unhedged_twd": -287911.05732869497,
+      "profit_half_hedged_twd": -113955.52866434725
+    },
+    "no_solution": {
+      "assumed_forward_twd_per_usd": 30.8,
+      "minimum_hedge_ratio": null,
+      "training_minimum_hedge_ratio": null,
+      "lowest_loss_share": 0.0865424430641822,
+      "full_hedge_loss_share": 1.0,
+      "full_hedge_profit_twd": -20000.0
+    }
   }
 }

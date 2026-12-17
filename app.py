@@ -3,13 +3,14 @@
 import streamlit as st
 
 from src.charts import build_risk_chart
-from src.data import build_scenarios, load_daily_rates
+from src.data import build_scenarios, load_daily_rates, rank_scenarios, split_validation_scenarios
 from src.model import (
     ZERO_PROFIT_TOLERANCE_TWD,
     calculate_profit,
     find_minimum_hedge,
     simulate_receipt_rates,
     sweep_hedge_ratios,
+    validate_fixed_hedge,
 )
 from src.settings import (
     DATA_PATH,
@@ -53,8 +54,7 @@ def load_history(path, modified_ns, size):
     rates = load_daily_rates(path)
     rates = rates.loc[rates["date"].between(PERIOD_START, PERIOD_END)].reset_index(drop=True)
     scenarios = build_scenarios(rates, horizon_days=HORIZON_DAYS)
-    scenarios = scenarios.sort_values(["fx_return", "start_date"]).reset_index(drop=True)
-    return rates, scenarios
+    return rates, rank_scenarios(scenarios), split_validation_scenarios(scenarios)
 
 
 @st.cache_data(show_spinner=False)
@@ -62,6 +62,9 @@ def evaluate_order(usd_amount, twd_cost, forward_rate, spot, fx_returns):
     receipt_rates = simulate_receipt_rates(spot, fx_returns)
     sweep = sweep_hedge_ratios(usd_amount, twd_cost, forward_rate, receipt_rates)
     return receipt_rates, sweep
+
+
+evaluate_periods = st.cache_data(show_spinner=False)(validate_fixed_hedge)
 
 
 def format_money(amount, currency="NT$", decimals=0):
@@ -138,6 +141,48 @@ def render_method(rates, current):
 """)
 
 
+def render_period_validation(periods, usd_amount, twd_cost, forward_rate, spot, loss_limit):
+    training, validation = periods
+    with st.expander("分期歷史情境檢查"):
+        st.markdown(
+            f"前期 **2016–2022 年**有 **{len(training):,} 筆**情境，用來選最低達標比例。"
+            f"後期 **2023–2025 年**有 **{len(validation):,} 筆**情境，只套用前期選出的固定比例。"
+        )
+        st.caption("兩段都排除跨期情境。此處沿用目前的訂單與門檻，後期始終使用前期選出的比例。")
+        if training.empty or validation.empty:
+            st.info("分期資料不足，請依 README 重新產生完整的歷史資料。")
+            return
+
+        result = evaluate_periods(
+            usd_amount, twd_cost, forward_rate, spot, loss_limit,
+            training["fx_return"], validation["fx_return"],
+        )
+        minimum = result["minimum_hedge_ratio"]
+        if minimum is None:
+            st.info("前期未找到達標的避險比例，後期無可驗證比例。")
+            return
+
+        st.markdown(f"**前期最低達標避險比例為 {minimum:.0%}**，後期固定使用 **{minimum:.0%}**。")
+        rows = [
+            "| 期間 | 歷史虧損占比 | 最差 5% 平均損益 |",
+            "|---|---:|---:|",
+        ]
+        for label, metrics in (
+            ("前期", result["training_metrics"]),
+            ("後期", result["validation_metrics"]),
+        ):
+            rows.append(
+                f"| {label} | {metrics['loss_share']:.2%}（{metrics['loss_count']:,} 筆） | "
+                f"{format_money(metrics['worst5_mean'])} |"
+            )
+        st.markdown("\n".join(rows))
+        if result["validation_passes_limit"]:
+            st.success(f"後期使用固定 {minimum:.0%}，符合 {loss_limit:.2%} 的歷史虧損門檻。")
+        else:
+            st.warning(f"後期使用固定 {minimum:.0%}，超過 {loss_limit:.2%} 的歷史虧損門檻。")
+        st.caption("90 天歷史視窗可能重疊，同一段市場波動可能出現在多筆情境中。")
+
+
 def main():
     st.set_page_config(page_title=TITLE, layout="wide", initial_sidebar_state="auto")
     for key, value in DEFAULTS.items():
@@ -148,7 +193,7 @@ def main():
 
     try:
         file_stat = DATA_PATH.stat()
-        rates, scenarios = load_history(DATA_PATH, file_stat.st_mtime_ns, file_stat.st_size)
+        rates, scenarios, periods = load_history(DATA_PATH, file_stat.st_mtime_ns, file_stat.st_size)
     except FileNotFoundError:
         st.error("找不到歷史匯率資料。請依 README 重建 data/processed/fx_daily.csv 後重新整理。")
         return
@@ -208,6 +253,7 @@ def main():
     )
     st.caption("圖中連線只連接每個已計算的整數百分點。")
     render_scenario(scenarios, receipt_rates, usd_amount, twd_cost, forward_rate, current["hedge_ratio"])
+    render_period_validation(periods, usd_amount, twd_cost, forward_rate, spot, loss_limit)
     render_method(rates, current)
 
 
