@@ -130,3 +130,13 @@
 - 以 `git ls-remote` 確認遠端 `main` 指向首筆提交。以未帶登入資訊的 HTTP 請求讀取 GitHub 的 `app.py`、`requirements.txt` 及 `data/processed/fx_daily.csv`，三份檔案均與本機版本逐位元相同。
 - 另以 `git clone --depth 1` 取得公開版到暫存目錄，用既有 Python 環境執行 `pytest -q -W error`，64 項全數通過（2.14 秒）。本機 AppTest 也再次核對 0%、34%、50%、100% 與無解案例，供無痕測試對照。
 - Chrome 進入 Streamlit 登入時，GitHub 先顯示「Authorize Streamlit Community Cloud」，要求唯讀電子郵件地址權限。第一道登入授權已通過。瀏覽器隨後顯示第二道「Authorize Streamlit」，要求公開儲存庫存取、管理 webhook 與服務、管理 Codespaces，以及組織、團隊與電子郵件地址的唯讀權限。第二道畫面留給帳號持有人確認。Cloud 部署與無痕驗收待進入已登入的工作區後執行。
+
+### Cloud 公開部署與無痕驗收
+
+- 使用者完成第二道 GitHub 授權後，在 Streamlit 工作區使用 GitHub 專案 `meiqizhang502-ai/fx-hedge-simulator` 的 `main` 分支與 `app.py` 建立服務。Cloud 分配的實際網址為 [公開模擬器](https://acthkbatupbw29zben3nvt.streamlit.app/)，管理者的分享設定顯示「Make this app public」已勾選。
+- Cloud 的 Python 下拉選單無法透過原生瀏覽器控制成功改為 3.13。為保有同版本的本機驗證，用 `uv venv --python /opt/miniconda3/bin/python3.14 .venv/cloud-python314` 建立本機 Python 3.14.7 虛擬環境，再以 `uv pip install --python .venv/cloud-python314/bin/python -r requirements-dev.txt` 安裝相同的固定依賴。既有 Python 3.13.2 環境仍可執行專案。
+- `.venv/cloud-python314/bin/python -m pytest -q -W error` 全部 64 項測試通過（11.30 秒）。同版本的本機分析重算確認 0%、34%、50%、100% 的風險數值與先前結果相同。
+- 採用已驗證的 Python 3.14 部署。Cloud 建置日誌確認成功複製 GitHub 版本庫，實際執行 Python 3.14.11，並安裝 Streamlit 1.68.0、pandas 3.1.2、NumPy 2.5.5、Plotly 7.2.0。
+- 在全新 Chrome 無痕視窗直接開啟公開網址，未登入即顯示網站及圖表。預設 0% 時，歷史虧損占比 8.65%、最差 5% 平均損益 −NT$132,489、最低達標比例 34%。套用 34% 後，鎖匯金額 US$34,000、虧損占比 4.93%、最差 5% 平均損益 −NT$67,043，和本機一致。
+- 在 5% 門檻下將假設鎖匯報價調為 30.80，公開版顯示「在目前訂單條件與報價下，無可行比例」，並停用「套用最低達標比例」。按「載入預設案例」後恢復 31.60 報價、0% 避險與 8.65% 虧損占比。上述操作和本機 AppTest 結果一致。
+- 將公開網址及驗收結果寫入 README，並同步到 GitHub。階段 3B 驗收完成，等使用者確認後再開始階段 4。

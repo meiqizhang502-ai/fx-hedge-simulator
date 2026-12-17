@@ -2,9 +2,11 @@
 
 出口商匯率避險模擬器。可在本機試算 90 天後才收款的美元訂單，比較不同避險比例的歷史風險。
 
+**[開啟公開模擬器](https://acthkbatupbw29zben3nvt.streamlit.app/)** · 可免登入使用。
+
 ## 安裝開發環境
 
-在 macOS 終端機進入專案根目錄。本機驗證使用 Python 3.13.2。
+在 macOS 終端機進入專案根目錄。本機測試已在 Python 3.13.2 和 3.14.7 通過。下方依原有的 Python 3.13 環境示範。
 第一次設定時執行以下指令。已有 `.venv` 時，可直接使用下方的啟動指令。
 
 ```bash
@@ -63,8 +65,8 @@ python3.13 -m venv .venv
 
 ## Streamlit Community Cloud 部署
 
-原始碼已推送到 [GitHub 公開專案](https://github.com/meiqizhang502-ai/fx-hedge-simulator)。Cloud 工作區授權與公開網站驗收仍在進行，實測網址會在此登錄。
+原始碼位於 [GitHub 公開專案](https://github.com/meiqizhang502-ai/fx-hedge-simulator)，已部署至 [Streamlit Community Cloud](https://acthkbatupbw29zben3nvt.streamlit.app/)。
 
-在 Community Cloud 的 **Create app** 選擇已推送的 GitHub 專案、`main` 分支及 `app.py`。在 **Advanced settings** 選擇 Python 3.13，依賴使用根目錄的 `requirements.txt`。網站讀取已提交的 `data/processed/fx_daily.csv`，部署時的 Secrets 欄位留空。部署流程見 [Streamlit 官方文件](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)。
+部署來源為 `main` 分支的 `app.py`，Cloud 使用 Python 3.14，依賴使用根目錄的 `requirements.txt`。網站讀取已提交的 `data/processed/fx_daily.csv`，部署時的 Secrets 欄位留空。部署流程見 [Streamlit 官方文件](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)。
 
-以無痕視窗開啟實際網址，確認可直接操作。預設案例應顯示歷史虧損占比 8.65% 與最低達標比例 34%。在 5% 門檻下將假設鎖匯報價改為 30.80，應顯示無可行比例，並停用套用按鈕。
+已在 Chrome 無痕視窗驗證可免登入開啟並操作。預設歷史虧損占比為 8.65%，最低達標比例為 34%。套用 34% 後，歷史虧損占比為 4.93%。在 5% 門檻下將假設鎖匯報價改為 30.80，會顯示無可行比例並停用套用按鈕。
