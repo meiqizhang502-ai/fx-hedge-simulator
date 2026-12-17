@@ -1,0 +1,12 @@
+year,source_url,raw_file,local_save_date,sha256,raw_rows,sample_rows,duplicate_rows_removed
+2016–2025,https://www.cbc.gov.tw/public/data/OpenData/外匯局/FTDOpenData015.csv,data/raw/FTDOpenData015.csv,2026-12-17,653572d142b6d6e422efbefe6a3db3cf741ce1921c8926ee41b6345378628153,4710,2475,0
+2016,https://www.cbc.gov.tw/tw/cp-2151-58589-27292-1.html,data/raw/cbc_2016.html,2026-12-17,b12210b3c59a747bb4e4ce2b29b4ee820f405423f4518642778ff3cc9ef42d0f,246,246,0
+2017,https://www.cbc.gov.tw/tw/cp-2151-63271-4B5C9-1.html,data/raw/cbc_2017.html,2026-12-17,f511b51aa20d32b2aadb71cf5e212080705ab99d5c739c1bf15d9833eba92c52,248,248,0
+2018,https://www.cbc.gov.tw/tw/cp-2151-79504-CA168-1.html,data/raw/cbc_2018.html,2026-12-17,21c02642fe7ca9c5842d33a72759aacab78ef47cd460abe81bb733ce8cc2e796,249,249,0
+2019,https://www.cbc.gov.tw/tw/cp-2151-105060-6aca0-1.html,data/raw/cbc_2019.html,2026-12-17,2803bac48c7ffcbeb012df24009f81c0ec310607bd537e507ab83c72159e7b26,247,247,0
+2020,https://www.cbc.gov.tw/tw/cp-2151-126104-07dc7-1.html,data/raw/cbc_2020.html,2026-12-17,fdf6c21d486ec609c99ab85e8a131d5fa21fef4080be70d57c84a69915f2031e,250,250,0
+2021,https://www.cbc.gov.tw/tw/cp-2151-145247-6b2b7-1.html,data/raw/cbc_2021.html,2026-12-17,d0ed55a596872ad4cde59fa343e7638ef427e480416f40edc45b4556d93e5115,248,248,0
+2022,https://www.cbc.gov.tw/tw/cp-2151-157266-0b864-1.html,data/raw/cbc_2022.html,2026-12-17,c5b95fdd212674aadebef8352f1ae802a3d427e8dc580fdaf7960ca7f5e2bb4a,249,249,0
+2023,https://www.cbc.gov.tw/tw/cp-2151-165071-58ddd-1.html,data/raw/cbc_2023.html,2026-12-17,fb0aa9a3f258cc4de3a76a636a98fecdacaa9c30ab330f32018d103d7452ebbf,247,247,0
+2024,https://www.cbc.gov.tw/tw/cp-2151-178553-efe4c-1.html,data/raw/cbc_2024.html,2026-12-17,c053738a8a364c669964e1358ba32113fca0fad1a3543354b0c8405a36144632,245,245,0
+2025,https://www.cbc.gov.tw/tw/cp-2151-188471-bc29b-1.html,data/raw/cbc_2025.html,2026-12-17,d7206324340df332858b61f0982e767e5654a0c0a217da92bbbc31bc8f696270,246,246,0

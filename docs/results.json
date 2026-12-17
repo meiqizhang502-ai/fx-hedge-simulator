@@ -1,0 +1,64 @@
+{
+  "source": "https://data.gov.tw/dataset/7232",
+  "sample": {
+    "date_from": "2016-01-04",
+    "date_to": "2025-12-31",
+    "last_scenario_start": "2025-10-02",
+    "scenario_count": 2415
+  },
+  "order": {
+    "usd_amount": 100000,
+    "twd_cost": 3100000,
+    "spot_twd_per_usd": 32.0,
+    "assumed_forward_twd_per_usd": 31.6,
+    "horizon_days": 90,
+    "loss_limit": 0.05,
+    "estimated_profit_at_spot_twd": 100000.0,
+    "break_even_rate_twd_per_usd": 31.0
+  },
+  "zero_profit_tolerance_twd": 1e-07,
+  "benchmark_ratios": [
+    {
+      "hedge_ratio": 0.0,
+      "scenario_count": 2415,
+      "loss_count": 209,
+      "loss_share": 0.0865424430641822,
+      "worst5_count": 121,
+      "worst5_mean": -132488.6781954058
+    },
+    {
+      "hedge_ratio": 0.5,
+      "scenario_count": 2415,
+      "loss_count": 88,
+      "loss_share": 0.03643892339544513,
+      "worst5_count": 121,
+      "worst5_mean": -36244.33909770282
+    },
+    {
+      "hedge_ratio": 1.0,
+      "scenario_count": 2415,
+      "loss_count": 0,
+      "loss_share": 0.0,
+      "worst5_count": 121,
+      "worst5_mean": 60000.0
+    }
+  ],
+  "minimum_hedge_ratio": 0.34,
+  "minimum_hedge_usd": 34000.0,
+  "minimum_hedge_metrics": {
+    "hedge_ratio": 0.34,
+    "scenario_count": 2415,
+    "loss_count": 119,
+    "loss_share": 0.04927536231884058,
+    "worst5_count": 121,
+    "worst5_mean": -67042.52760896791
+  },
+  "previous_ratio_metrics": {
+    "hedge_ratio": 0.33,
+    "scenario_count": 2415,
+    "loss_count": 123,
+    "loss_share": 0.05093167701863354,
+    "worst5_count": 121,
+    "worst5_mean": -68967.41439092203
+  }
+}
