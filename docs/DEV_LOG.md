@@ -129,4 +129,4 @@
 - 以 `git commit` 建立首筆提交 `64c81f1`。使用 `gh repo create` 建立公開版本庫，接上 `origin` 並用 `git push -u origin main` 推送成功。macOS 的 Git 版本提示無法替短期權杖設置不可快取標記，本次推送的指令只使用 GitHub CLI 提供憑證。
 - 以 `git ls-remote` 確認遠端 `main` 指向首筆提交。以未帶登入資訊的 HTTP 請求讀取 GitHub 的 `app.py`、`requirements.txt` 及 `data/processed/fx_daily.csv`，三份檔案均與本機版本逐位元相同。
 - 另以 `git clone --depth 1` 取得公開版到暫存目錄，用既有 Python 環境執行 `pytest -q -W error`，64 項全數通過（2.14 秒）。本機 AppTest 也再次核對 0%、34%、50%、100% 與無解案例，供無痕測試對照。
-- Chrome 進入 Streamlit 登入時，GitHub 顯示「Authorize Streamlit Community Cloud」，要求唯讀電子郵件地址權限。已把畫面留在授權頁交由帳號持有人確認。Cloud 部署和無痕驗收待進入已登入的工作區後執行。
+- Chrome 進入 Streamlit 登入時，GitHub 先顯示「Authorize Streamlit Community Cloud」，要求唯讀電子郵件地址權限。第一道登入授權已通過。瀏覽器隨後顯示第二道「Authorize Streamlit」，要求公開儲存庫存取、管理 webhook 與服務、管理 Codespaces，以及組織、團隊與電子郵件地址的唯讀權限。第二道畫面留給帳號持有人確認。Cloud 部署與無痕驗收待進入已登入的工作區後執行。
